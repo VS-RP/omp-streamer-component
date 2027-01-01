@@ -32,7 +32,7 @@ jobs:
             cmake ninja-build g++ pkg-config
 
       - name: Configure
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSTREAMER_ARCH=x64
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSTREAMER_ARCH=x64 -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
       - name: Build
         run: cmake --build build --config RelWithDebInfo
