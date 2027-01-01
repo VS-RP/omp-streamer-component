@@ -890,6 +890,52 @@ bool IStreamerComponent_setActorVirtualWorld(int actorId, int worldId)
 	return true;
 }
 
+template <typename Items, typename Select>
+static bool assignFilter(Items &items, int itemId, const int *values, int count, Select select)
+{
+	auto it = items.find(itemId);
+	if (it == items.end()) return false;
+	std::unordered_set<int> &filter = select(*it->second);
+	filter.clear();
+	for (int i = 0; i < count; ++i)
+	{
+		if (!Utility::addToContainer(filter, values[i])) break;
+	}
+	return true;
+}
+
+static bool IStreamerComponent_setItemFilter(int type, int itemId, const int *values, int count, bool worlds)
+{
+	if (count > 0 && !values) return false;
+	auto select = [worlds](auto &item) -> std::unordered_set<int> & { return worlds ? item.worlds : item.interiors; };
+	auto *data = core->getData();
+	switch (type)
+	{
+		case STREAMER_TYPE_OBJECT: return assignFilter(data->objects, itemId, values, count, select);
+		case STREAMER_TYPE_CP: return assignFilter(data->checkpoints, itemId, values, count, select);
+		case STREAMER_TYPE_RACE_CP: return assignFilter(data->raceCheckpoints, itemId, values, count, select);
+		case STREAMER_TYPE_MAP_ICON: return assignFilter(data->mapIcons, itemId, values, count, select);
+		case STREAMER_TYPE_3D_TEXT_LABEL: return assignFilter(data->textLabels, itemId, values, count, select);
+		case STREAMER_TYPE_AREA: return assignFilter(data->areas, itemId, values, count, select);
+		// Pickups and actors are streamed once per entry of `worlds`, so "any" has to stay an explicit -1.
+		case STREAMER_TYPE_PICKUP:
+		{
+			if (!assignFilter(data->pickups, itemId, values, count, select)) return false;
+			auto &pickup = *data->pickups.find(itemId)->second;
+			if (worlds && pickup.worlds.empty()) pickup.worlds.insert(-1);
+			return true;
+		}
+		case STREAMER_TYPE_ACTOR:
+		{
+			if (!assignFilter(data->actors, itemId, values, count, select)) return false;
+			auto &actor = *data->actors.find(itemId)->second;
+			if (worlds && actor.worlds.empty()) actor.worlds.insert(-1);
+			return true;
+		}
+		default: return false;
+	}
+}
+
 // --- Extension wrapper ----------------------------------------------------------------------
 // Concrete class that vtable-forwards to the C-style functions above.
 
@@ -1070,6 +1116,11 @@ public:
 		auto &list = handlerList();
 		list.erase(std::remove(list.begin(), list.end(), h), list.end());
 	}
+
+	bool setItemWorlds(int type, int itemId, const int* values, int count) override
+	{ return IStreamerComponent_setItemFilter(type, itemId, values, count, true); }
+	bool setItemInteriors(int type, int itemId, const int* values, int count) override
+	{ return IStreamerComponent_setItemFilter(type, itemId, values, count, false); }
 };
 
 static StreamerExtension g_streamerExtension;

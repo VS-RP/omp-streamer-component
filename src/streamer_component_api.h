@@ -17,7 +17,7 @@
  *
  * For parameters that in PAWN were "single-value arrays" (worlds, interiors, players,
  * areas) we accept the scalar value directly: pass -1 to mean "no filter / any".
- * If you need multi-world / multi-interior support, use the *Ex variants (TODO).
+ * Several worlds / interiors are set after creation with setItemWorlds / setItemInteriors.
  */
 
 #ifndef STREAMER_COMPONENT_API_H
@@ -278,6 +278,12 @@ struct IStreamerComponent : public IExtension
 	/// with the same pointer (duplicates are ignored).
 	virtual void addEventHandler(IStreamerEventHandler* handler) = 0;
 	virtual void removeEventHandler(IStreamerEventHandler* handler) = 0;
+
+	/// Replaces the virtual worlds / interiors an item is visible in with values[0..count), the
+	/// component counterpart of Streamer_SetArrayData. A negative value or count 0 means "any";
+	/// `type` is one of STREAMER_TYPE_*. Returns false for an unknown type or id.
+	virtual bool setItemWorlds(int type, int itemId, const int* values, int count) = 0;
+	virtual bool setItemInteriors(int type, int itemId, const int* values, int count) = 0;
 
 	// IExtension
 	void reset() override { /* streamer handles its own reset via Core; no-op here */ }
