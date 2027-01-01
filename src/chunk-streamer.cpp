@@ -329,6 +329,10 @@ void ChunkStreamer::streamObjects(Player &player, bool automatic)
 #if defined(STREAMER_FLOOD_DIAG)
 		std::size_t createsThisCall = 0; // per-tick burst size (see diagObjMaxPerTick)
 #endif
+		const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+		const float elapsed = std::chrono::duration<float>(now - player.objectRpcBudgetTime).count();
+		player.objectRpcBudget = std::min(objectRpcBurst, player.objectRpcBudget + elapsed * objectRpcPerSecond);
+		player.objectRpcBudgetTime = now;
 		if (!player.removedObjects.empty())
 		{
 			std::unordered_set<int>::iterator r = player.removedObjects.begin();
@@ -389,6 +393,10 @@ void ChunkStreamer::streamObjects(Player &player, bool automatic)
 						}
 						internalBaseId = j->second;
 					}
+				}
+				if (automatic && player.objectRpcBudget <= 0.0f)
+				{
+					break;
 				}
 				if (player.internalObjects.size() == player.currentVisibleObjects)
 				{
@@ -474,6 +482,7 @@ void ChunkStreamer::streamObjects(Player &player, bool automatic)
 				{
 					StreamerApi::SetPlayerObjectNoCameraCol(player.playerId, internalId);
 				}
+				player.objectRpcBudget -= 1.0f + static_cast<float>(obj->materials.size());
 				player.internalObjects.insert(std::make_pair(objId, internalId));
 				if (obj->cell)
 				{

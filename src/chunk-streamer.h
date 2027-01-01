@@ -46,6 +46,11 @@ public:
 
 	std::size_t getChunkSize(int type);
 	bool setChunkSize(int type, std::size_t value);
+
+	// Per-player budget of object stream-in RPCs (CreateObject + SetObjectMaterial): a teleport-sized
+	// set would otherwise land in one burst close to acks_limit.
+	float objectRpcBurst = 400.0f;
+	float objectRpcPerSecond = 600.0f;
 private:
 	void streamMapIcons(Player &player, bool automatic);
 	void streamObjects(Player &player, bool automatic);

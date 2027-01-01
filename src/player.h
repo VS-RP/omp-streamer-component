@@ -41,6 +41,8 @@ struct Player
 	std::size_t maxVisibleMapIcons;
 	std::size_t maxVisibleObjects;
 	std::size_t maxVisibleTextLabels;
+	float objectRpcBudget = 0.0f;
+	std::chrono::steady_clock::time_point objectRpcBudgetTime;
 	int playerId;
 	Eigen::Vector3f position;
 	float radiusMultipliers[STREAMER_MAX_TYPES];

@@ -88,6 +88,37 @@ namespace
 			c->getPlayers().getPlayerConnectDispatcher().addEventHandler(this);
 			c->getPlayers().getPlayerSpawnDispatcher().addEventHandler(this);
 			c->printLn("*** Streamer Plugin v%s by Incognito loaded ***", PLUGIN_VERSION);
+			applyConfig(c->getConfig());
+		}
+
+		void applyConfig(IConfig &config)
+		{
+			ChunkStreamer *chunks = core->getChunkStreamer();
+			if (const int *value = positiveInt(config, "streamer.object_chunk_size"))
+			{
+				chunks->setChunkSize(STREAMER_TYPE_OBJECT, static_cast<std::size_t>(*value));
+			}
+			if (const int *value = positiveInt(config, "streamer.object_rpc_burst"))
+			{
+				chunks->objectRpcBurst = static_cast<float>(*value);
+			}
+			if (const int *value = positiveInt(config, "streamer.object_rpc_per_second"))
+			{
+				chunks->objectRpcPerSecond = static_cast<float>(*value);
+			}
+			core_->printLn("Streamer: object chunk %d, stream-in RPC burst %d, %d per second",
+				static_cast<int>(chunks->getChunkSize(STREAMER_TYPE_OBJECT)), static_cast<int>(chunks->objectRpcBurst), static_cast<int>(chunks->objectRpcPerSecond));
+		}
+
+		const int *positiveInt(IConfig &config, const char *key)
+		{
+			const int *value = config.getInt(key);
+			if (value && *value <= 0)
+			{
+				core_->logLn(LogLevel::Warning, "Streamer: %s must be positive, keeping the default", key);
+				return nullptr;
+			}
+			return value;
 		}
 
 		void onInit(IComponentList *list) override
