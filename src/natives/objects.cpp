@@ -681,7 +681,8 @@ cell AMX_NATIVE_CALL Natives::SetDynamicObjectMaterial(AMX *amx, cell *params)
 {
 	CHECK_PARAMS(6);
 	const int materialModel = static_cast<int>(params[3]);
-	if (!Validation::isModelId(materialModel))
+	// -1 keeps the object's own texture and applies only the colour.
+	if (materialModel != -1 && !Validation::isModelId(materialModel))
 	{
 		Utility::logError("SetDynamicObjectMaterial: invalid material model id %d.", materialModel);
 		return 0;
