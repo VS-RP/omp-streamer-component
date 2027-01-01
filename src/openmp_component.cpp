@@ -77,7 +77,7 @@ namespace
 		SemanticVersion componentVersion() const override
 		{
 			// Bump the last field whenever IStreamerComponent grows: consumers check it before calling new methods.
-			return SemanticVersion(2, 9, 6, 1);
+			return SemanticVersion(2, 9, 6, 2);
 		}
 
 		void onLoad(ICore *c) override
